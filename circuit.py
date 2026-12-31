@@ -1,8 +1,9 @@
 """Strict subset of Protel 2 plus single-sheet JLCEDA geometry."""
 from collections import Counter
+from math import isfinite
 
 
-def parse(text):
+def parse(text, models=None):
     rows = [r.strip() for r in text.splitlines()]
     if not rows or rows.pop(0) != "PROTEL NETLIST 2.0":
         raise ValueError("不支持的网表头")
@@ -23,6 +24,10 @@ def parse(text):
             ref = block[1]
             if not ref or ref in parts:
                 raise ValueError("空位号或位号重复")
+            if models is not None:
+                if len(block)<6 or block[4]!="PARTTYPE" or not block[5]:
+                    raise ValueError("器件型号字段缺失："+ref)
+                models[ref] = block[5]
             parts[ref] = block[3]
             continue
         if len(block)<2 or not block[0] or block[0] in nets:
@@ -52,13 +57,32 @@ def hits(point, wire):
     return False
 
 
+def coordinates(values):
+    return all(type(v) in (int,float) and abs(v)<1e12 and isfinite(v) for v in values)
+
+
 class Circuit:
     def __init__(self, evidence, board):
         if evidence["board"] != board:
             raise ValueError("板名与规则不一致")
-        self.parts, self.nets, self.index = parse(evidence["netlist"])
+        self.models = {}
+        self.parts, self.nets, self.index = parse(evidence["netlist"],self.models)
         self.pins, self.lines = evidence["pins"], evidence["lines"]
+        for group in self.pins.values():
+            for number,x,y in group:
+                if not number or not coordinates([x,y]):
+                    raise ValueError("无效引脚坐标或针号")
+        if any(not coordinates(line) or len(line)<4 or len(line)%2 for line in self.lines):
+            raise ValueError("无效导线坐标")
         self.points = Counter((x,y) for pins in self.pins.values() for _,x,y in pins)
+
+    def locate(self, ref, number):
+        points = [(x,y) for n,x,y in self.pins.get(ref,[]) if n==number]
+        point = points[0] if len(points)==1 else None
+        isolated = bool(point and self.lines and (ref,number) not in self.index
+                        and self.points[point]==1 and not any(hits(point,w) for w in self.lines))
+        return dict(pin=ref+"."+number,xy=list(point) if point else None,
+                    net=self.index.get((ref,number)),isolated=isolated)
 
     def read(self, ref, number, footprint):
         key = (ref, number)
@@ -73,10 +97,9 @@ class Circuit:
         elif len(xy)!=1:
             note = "几何引脚缺失或重复，请核对符号"
         elif not peers:
-            if (name or not self.lines or self.points[xy[0]]!=1 or
-                any(hits(xy[0], wire) for wire in self.lines)):
+            if not self.locate(ref,number)["isolated"]:
                 note = "端点缺项或仍有连线，请检查原理图并重新导出"
-        return dict(pin=ref+"."+number, net=name, peers=[".".join(p) for p in peers],
+        return dict(pin=ref+"."+number, net=name, peers=sorted(".".join(p) for p in peers),
                     xy=xy, footprint=self.parts.get(ref), note=note)
 
 
@@ -99,6 +122,53 @@ def classify(old, new, role, roles):
     if roles[b]!=role:
         return 1, "角色冲突", "请核实信号方向"
     return 0, "仅改名", "信号角色相同，全部对端一致"
+
+
+def continuity(old, a, b, mapping):
+    # A pin designation can survive a device substitution. Do not infer equivalence.
+    changed = []
+    for pin in [old["pin"], *old["peers"]]:
+        ref, number = pin.rsplit(".",1)
+        ref2 = mapping.get(ref,ref)
+        if (a.models.get(ref),a.parts.get(ref))!=(b.models.get(ref2),b.parts.get(ref2)):
+            changed.append(ref)
+    if changed:
+        return "器件型号或封装变化，请核对 " + "、".join(sorted(set(changed))) + " 的引脚定义"
+
+
+def diagnose(rows, a, b, mapping):
+    """Distinguish a net merge from a swap. Group a shared lost branch once."""
+    origins = {}
+    for r in rows:
+        if r["old"]["net"] and r["new"]["net"] and not (r["old"]["note"] or r["new"]["note"]):
+            # Require all endpoints of both original networks to survive in one net.
+            # A moved tap on a shared signal alone cannot establish a merge.
+            old_net,new_net = r["old"]["net"],r["new"]["net"]
+            members = {(mapping.get(ref,ref),pin) for ref,pin in a.nets[old_net]}
+            if members <= b.nets[new_net]:
+                origins.setdefault(new_net,set()).add(old_net)
+    findings = {}
+    for r in rows:
+        if r["code"]!=1:
+            continue
+        old, new = r["old"]["net"], r["new"]["net"]
+        sources = origins.get(new,set())
+        if len(sources)>1:
+            r.update(label="网络合并",advice="原来分离的 " + "、".join(sorted(sources)) +
+                     " 现同网，请核查并网位置和信号方向")
+            r.pop("partner",None)
+        elif r["label"]=="去向变化" and r["lost"] and not r["gained"] and r["canonical"]:
+            r.update(label="支路减少",advice="核对移出的端点 " + "、".join(r["lost"]))
+        key = (old,new,r["label"],tuple(r["lost"]),tuple(r["gained"]))
+        if key not in findings:
+            locations = []
+            for pin in r["lost"]:
+                ref,num = pin.rsplit(".",1)
+                locations.append(b.locate(mapping.get(ref,ref),num))
+            findings[key] = dict(old=old,new=new,label=r["label"],pins=[],
+                                 lost=r["lost"],gained=r["gained"],locations=locations)
+        findings[key]["pins"].append(r["pin"])
+    return list(findings.values())
 
 
 def compare(before, after, rules, mapping):
@@ -130,7 +200,13 @@ def compare(before, after, rules, mapping):
             canonical = sorted(reverse.get(r,r)+"."+p for r,p in
                                (x.rsplit(".",1) for x in new["peers"]))
             code, label, advice = classify(old,dict(new,peers=canonical),role,roles)
-            group.append(dict(pin=old["pin"], role=role, old=old, new=new,
+            if code==0:
+                warning = continuity(old,a,b,mapping)
+                if warning:
+                    code,label,advice = 2,"器件变化",warning
+            lost = sorted(set(old["peers"])-set(canonical)) if code==1 else []
+            gained = sorted(set(canonical)-set(old["peers"])) if code==1 else []
+            group.append(dict(lost=lost, gained=gained, pin=old["pin"], role=role, old=old, new=new,
                               canonical=canonical, code=code, label=label, advice=advice))
         for row in group:
             if row["label"]!="去向变化":
@@ -142,5 +218,6 @@ def compare(before, after, rules, mapping):
                 row.update(label="疑似互换", partner=matches[0]["pin"],
                            advice="与 "+matches[0]["pin"]+" 互换，请核对线束并复验")
         rows.extend(group)
-    return dict(rows=rows,code=max(r["code"] for r in rows),
+    findings = diagnose(rows,a,b,mapping)
+    return dict(rows=rows,findings=findings,code=max(r["code"] for r in rows),
                 added=sorted(b.nets.keys()-a.nets.keys()),removed=sorted(a.nets.keys()-b.nets.keys()))

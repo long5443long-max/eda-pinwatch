@@ -59,8 +59,12 @@ def build(folder):
     Path("captures.json").write_text(json.dumps(snapshots, ensure_ascii=False, indent=2)+"\n",encoding="utf8")
 
 
+DUAL = ("branch", "restored", "port-swap", "merge")
+
+
 def unpack(folder, case):
-    with ZipFile(Path(__file__).with_name("boards.zip")) as z:
+    archive = "dual.zip" if case in DUAL or case == "dual" else "boards.zip"
+    with ZipFile(Path(__file__).with_name(archive)) as z:
         for member in z.infolist():
             if not member.filename.startswith(case+"/"):
                 continue

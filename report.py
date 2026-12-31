@@ -22,6 +22,13 @@ td small{display:block;font-size:14px;color:#4c6870}tr.r1{background:#fff4ed}tr.
 details{margin:14px 0;padding:13px 18px}pre{white-space:pre-wrap;font-size:13px}*{overflow-wrap:anywhere}
 footer,.spread{font-size:14px;color:#4d696b}footer{margin-top:12px}
 @media(max-width:760px){main{padding:14px}.hero{flex-direction:column;align-items:stretch;padding:22px}svg{width:100%}h1{font-size:27px}}
+section.focus{padding:18px 20px;margin:18px 0;border-left:5px solid #bd492b}
+.focus h2{margin:0 0 4px}.focus p{margin:4px 0 8px}.focus small{color:#536d72}
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.twins svg{width:100%;max-width:none;border:1px solid #e1e8e5;border-radius:10px;background:#f7faf8}
+.twins svg text{font-size:13px;fill:#405d63}
+.diff{font:13px Menlo,monospace;color:#994024;margin-top:6px}
+@media(max-width:650px){.twins{grid-template-columns:1fr}td,th{padding:9px}}
 @media print{body{background:white}*{print-color-adjust:exact}main{padding:0}table{min-width:0}td,th{padding:6px}}
 """
 
@@ -54,6 +61,66 @@ def connection(obj):
             f'<small class="mono">{e(" · ".join(obj["peers"]) or "—")}</small>')
 
 
+def window(ev,pin,coords,caption,is_lost):
+    """Draw only a cropped area of the exported single sheet, in the CLI coordinate frame."""
+    x,y = coords
+    def point(a,b):
+        return 240+(a-x)*4,85-(b-y)*4
+    items = [f'<svg viewBox="0 0 480 160" role="img" aria-label="{e(caption)} {e(pin)}">',
+             f'<text x="14" y="21">{e(caption)} · {e(pin)} ({x}, {y})</text>',
+             '<svg x="0" y="30" width="480" height="130" viewBox="0 30 480 130" overflow="hidden">']
+    for wire in ev["lines"]:
+        xy = [point(a,b) for a,b in zip(wire[::2],wire[1::2])]
+        if min(t[0] for t in xy)>480 or max(t[0] for t in xy)<0:
+            continue
+        if min(t[1] for t in xy)>160 or max(t[1] for t in xy)<30:
+            continue
+        pts = " ".join(f"{a},{b}" for a,b in xy)
+        items.append(f'<polyline points="{pts}" fill="none" stroke="#28846c" stroke-width="3"/>')
+    for ref,pins in ev["pins"].items():
+        for n,a,b in pins:
+            u,v=point(a,b)
+            if not (0<=u<=480 and 30<=v<=160):
+                continue
+            name=ref+"."+n
+            col="#bd492b" if is_lost and pin==name else "#175867"
+            items.append(f'<circle cx="{u}" cy="{v}" r="5" fill="{col}"/>'
+                         f'<text x="{u+16}" y="{v+4}">{e(name)}</text>')
+    ring="#bd492b" if is_lost else "#175867"
+    items.append(f'<circle cx="240" cy="85" r="11" fill="none" stroke="{ring}" stroke-width="2"/></svg></svg>')
+    return "".join(items)
+
+
+def focus(data):
+    snippets=[]
+    for f in data.get("findings",[]):
+        for loc in f["locations"]:
+            if not loc["isolated"]:
+                continue
+            idx=f["locations"].index(loc)
+            old_pin=f["lost"][idx]
+            ref,number=old_pin.rsplit(".",1)
+            before,after=[data["sources"][s]["evidence"] for s in ("旧版","新版")]
+            coords=[(x,y) for n,x,y in before["pins"].get(ref,[]) if n==number]
+            if len(coords)!=1:
+                continue
+            xy=loc["xy"]
+            snippets.append(f'<section class="focus"><h2>优先核对 {e(loc["pin"])} · {e(f["old"])}</h2>'
+                f'<p>新版针位没有导线或重叠引脚。影响 {e("、".join(f["pins"]))}。</p>'
+                f'<small>{e(after["sheet"])}　·　新版坐标 ({xy[0]}, {xy[1]})　·　按导出的几何数据绘制，仅显示针位和导线</small>'
+                '<div class="twins">'+window(before,old_pin,coords[0],"旧版",False)+
+                window(after,loc["pin"],xy,"新版",True)+'</div></section>')
+    return "".join(snippets)
+
+
+def difference(row):
+    changes = []
+    for field,verb in (("lost","移出"),("gained","移入")):
+        if row.get(field):
+            changes.append(verb+" "+" · ".join(row[field]))
+    return "".join(f'<div class="diff">{e(line)}</div>' for line in changes)
+
+
 def render(data):
     rows,code = data["rows"],data["code"]
     risks = [r["pin"] for r in rows if r["code"]==1]
@@ -70,6 +137,7 @@ def render(data):
 <div class="hero"><div class="lead"><small style="color:{ink}">EXIT 0{code}　 /　{e(data.get("rules",{}).get("board",""))}　·　接口复核</small>
 <h1>{STATUS[code]}</h1><p>{e(summary)}</p></div>{diagram(rows)}</div>"""]
     if rows:
+        pieces.append(focus(data))
         pieces.append(f"""<div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 {e("、".join(data["added"]) or "0")}　消失 {e("、".join(data["removed"]) or "0")}</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody>""")
         for r in rows:
@@ -77,7 +145,7 @@ def render(data):
             pin = r["pin"] if r["new"]["pin"]==r["pin"] else r["pin"]+" → "+r["new"]["pin"]
             pieces.append(f"""<tr class="r{r["code"]}"><td class="mono"><b>{e(pin)}</b></td>
 <td>{connection(r["old"])}</td><td>{connection(r["new"])}</td>
-<td class="pill" style="color:{tint}">{e(r["label"])}</td><td>{e(r["advice"])}</td></tr>""")
+<td class="pill" style="color:{tint}">{e(r["label"])}</td><td>{e(r["advice"])}{difference(r)}</td></tr>""")
         pieces.append("</tbody></table></section>")
     pieces.append("<details><summary>查看工程摘要、导出日志与原始网表</summary>")
     for side,src in data["sources"].items():

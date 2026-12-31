@@ -4,16 +4,17 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
+from zipfile import BadZipFile
 import subprocess
 import tempfile
 
 from circuit import compare
 from eda_bridge import digest, export, fingerprint
-from make_cases import unpack
+from make_cases import DUAL, unpack
 from report import render, STATUS
 
 ROOT = Path(__file__).resolve().parent
-CASES = ("same","rename","swap","ground","power","ref","failure","fixed")
+CASES = ("same","rename","swap","ground","power","ref","failure","fixed") + DUAL
 
 
 def load(path):
@@ -34,7 +35,8 @@ def run(args):
     print("改板哨兵  / ", mode, " / ",result["case"], flush=True)
     stage = "读取规则"
     try:
-        rules = load(args.rules)
+        dual = args.case in DUAL
+        rules = load(args.rules or ROOT / ("ports.json" if dual else "rules.json"))
         if not isinstance(rules,dict):
             raise ValueError("规则必须为 JSON 对象")
         result["rules"] = rules
@@ -46,7 +48,7 @@ def run(args):
             mapping[ref] = target
         refs = [c["ref"] for c in rules["connectors"]]
         with tempfile.TemporaryDirectory() as tmp:
-            for side, path, key in (("旧版",args.old,"base"),("新版",args.new,args.case)):
+            for side, path, key in (("旧版",args.old,"dual" if dual else "base"),("新版",args.new,args.case)):
                 stage = side+"导出"
                 log = {}
                 item = result["sources"][side] = dict(log=log)
@@ -59,7 +61,7 @@ def run(args):
                 if live:
                     ev = export(path, "MissingBoard" if fail else rules["board"], refs, log)
                 else:
-                    capture = load(ROOT/"captures.json")[key]
+                    capture = load(ROOT / ("dual.json" if dual else "captures.json"))[key]
                     if fingerprint(path)!=capture["log"]["source_sha256"]:
                         raise ValueError("示例与快照摘要不一致，请重新导出")
                     if fail:
@@ -70,12 +72,15 @@ def run(args):
                     ev = capture["evidence"]
                 if digest(ev["netlist"].encode())!=log["net_sha256"]:
                     raise ValueError("网表摘要不一致")
+                if (side=="旧版" and "baseline_sha256" in rules
+                        and log["source_sha256"]!=rules["baseline_sha256"]):
+                    raise ValueError("旧版与规则绑定的工程摘要不符，请选择原基准或重新核准规则")
                 item["evidence"] = ev
                 print("        "+log["version"]+"  "+ev["board"]+"  "+ev["sheet"]+
                       "  SHA256 "+log["net_sha256"][:12], flush=True)
         stage = "逐针比较"
         result.update(compare(*(item["evidence"] for item in result["sources"].values()), rules, mapping))
-    except (OSError,ValueError,KeyError,TypeError,IndexError,AttributeError,StopIteration,
+    except (BadZipFile,OSError,ValueError,KeyError,TypeError,IndexError,AttributeError,StopIteration,
             subprocess.SubprocessError) as exc:
         detail = "CLI 超时" if isinstance(exc,subprocess.TimeoutExpired) else str(exc)[:260]
         result["error"] = stage+"失败 · "+(detail or "缺少案例文件")+"。请核实输入并重新导出。"
@@ -91,6 +96,10 @@ def run(args):
             obj = r[side]
             return (obj["net"] or "—")+" "+",".join(obj["peers"])
         print(" ", r["pin"],r["label"],link("old")," → ",link("new"))
+    for issue in result.get("findings",[]):
+        for loc in issue["locations"]:
+            if loc["isolated"]:
+                print("  复核",loc["pin"],loc["xy"],"针位无导线，影响",", ".join(issue["pins"]))
     print("EXIT",result["code"],STATUS[result["code"]]," · ",out/"report.html")
     return result["code"]
 
@@ -102,7 +111,7 @@ def main():
     p.add_argument("--old",type=Path)
     p.add_argument("--new",type=Path)
     p.add_argument("--map",action="append",default=[],help="本次确认的位号变化，例如 J1=J7")
-    p.add_argument("--rules",type=Path,default=ROOT/"rules.json")
+    p.add_argument("--rules",type=Path,help="规则文件，双接口示例默认使用 ports.json")
     p.add_argument("--out",type=Path)
     args = p.parse_args()
     if (args.case and (args.old or args.new)) or (not args.case and not (args.old and args.new)):

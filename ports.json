@@ -1,0 +1,33 @@
+{
+  "board": "Board1",
+  "connectors": [
+    {
+      "ref": "J1",
+      "footprint": "HDR-TH_4P-P2.54-V-M",
+      "pins": {
+        "1": "power",
+        "2": "tx",
+        "3": "rx",
+        "4": "ground"
+      }
+    },
+    {
+      "ref": "J2",
+      "footprint": "HDR-TH_4P-P2.54-V-M",
+      "pins": {
+        "1": "power",
+        "2": "tx",
+        "3": "rx",
+        "4": "ground"
+      }
+    }
+  ],
+  "roles": {
+    "3V3": "power",
+    "5V": "power",
+    "GND": "ground",
+    "UART_TX": "tx",
+    "DEBUG_TX": "tx",
+    "UART_RX": "rx"
+  }
+}
