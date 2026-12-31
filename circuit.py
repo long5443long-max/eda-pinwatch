@@ -74,6 +74,7 @@ class Circuit:
                     raise ValueError("无效引脚坐标或针号")
         if any(not coordinates(line) or len(line)<4 or len(line)%2 for line in self.lines):
             raise ValueError("无效导线坐标")
+        self.pin_counts = Counter((ref,n) for ref,group in self.pins.items() for n,_,_ in group)
         self.points = Counter((x,y) for pins in self.pins.values() for _,x,y in pins)
 
     def locate(self, ref, number):
@@ -88,7 +89,7 @@ class Circuit:
         key = (ref, number)
         name = self.index.get(key)
         peers = sorted(self.nets.get(name, set()) - {key})
-        xy = [(x,y) for n,x,y in self.pins.get(ref,[]) if n==number]
+        xy = [[x,y] for n,x,y in self.pins.get(ref,[]) if n==number]
         note = ""
         if ref not in self.parts:
             note = "位号缺失，请核对并提供 --map 旧位号=新位号"
@@ -96,6 +97,9 @@ class Circuit:
             note = "封装不符，请先确认物理针号"
         elif len(xy)!=1:
             note = "几何引脚缺失或重复，请核对符号"
+        elif any(self.pin_counts[p] != 1 for p in peers):
+            missing = [".".join(p) for p in peers if self.pin_counts[p] != 1]
+            note = "对端引脚坐标缺失或重复，请核实 " + "、".join(missing)
         elif not peers:
             if not self.locate(ref,number)["isolated"]:
                 note = "端点缺项或仍有连线，请检查原理图并重新导出"
@@ -171,6 +175,21 @@ def diagnose(rows, a, b, mapping):
     return list(findings.values())
 
 
+def impact(row, refs, a, b, mapping):
+    """Separate a change of other monitored taps from a local change of destination."""
+    if (row["label"] not in ("去向变化","支路减少")
+            or row["old"]["net"] != row["new"]["net"]
+            or continuity(row["old"],a,b,mapping)):
+        return "direct"
+    own = row["pin"].rsplit(".",1)[0]
+    changed = {pin.rsplit(".",1)[0] for pin in row["lost"]+row["gained"]}
+    # Only infer shared impact if a stable non-port endpoint still anchors this net.
+    anchored = any(pin.rsplit(".",1)[0] not in refs for pin in row["old"]["peers"])
+    if anchored and changed and changed <= refs-{own}:
+        return "shared"
+    return "direct"
+
+
 def compare(before, after, rules, mapping):
     if not isinstance(rules,dict) or not isinstance(rules.get("board"),str) or not rules["board"]:
         raise ValueError("请指定唯一板名")
@@ -219,5 +238,11 @@ def compare(before, after, rules, mapping):
                            advice="与 "+matches[0]["pin"]+" 互换，请核对线束并复验")
         rows.extend(group)
     findings = diagnose(rows,a,b,mapping)
+    monitored = set(refs)
+    for row in rows:
+        if row["code"] == 1:
+            row["impact"] = impact(row, monitored, a, b, mapping)
+            if row["impact"] == "shared":
+                row["advice"] = "同网连带变化。非接口对端未变，请先查另一接口的针号"
     return dict(rows=rows,findings=findings,code=max(r["code"] for r in rows),
                 added=sorted(b.nets.keys()-a.nets.keys()),removed=sorted(a.nets.keys()-b.nets.keys()))

@@ -64,3 +64,26 @@ class TwoPorts(unittest.TestCase):
         self.samples["branch"]["evidence"]["lines"]=self.old["lines"]
         result=self.run_pair("branch")
         self.assertFalse(result["findings"][0]["locations"][0]["isolated"])
+
+    def test_missing_peer_pin_cannot_pass(self):
+        pins = self.samples["restored"]["evidence"]["pins"]["U1"]
+        pins[:] = [p for p in pins if p[0] != "5"]
+        result = self.run_pair("restored")
+        self.assertEqual(result["code"], 2)
+        self.assertEqual([r["pin"] for r in result["rows"] if r["code"] == 2],
+                         ["J1.1", "J2.1"])
+
+    def test_ambiguous_peer_pin_cannot_pass(self):
+        pins = self.old["pins"]["U1"]
+        pins.append(next(p for p in pins if p[0] == "9"))
+        self.assertEqual(self.run_pair("restored")["code"], 2)
+
+    def test_lost_chip_pin_is_not_an_incidental_port_change(self):
+        for case in ("branch","merge"):
+            with self.subTest(case=case):
+                self.assertTrue(all(r.get("impact")=="direct" for r in self.run_pair(case)["rows"] if r["code"]))
+
+    def test_same_name_with_other_device_is_not_merely_shared(self):
+        ev = self.samples["port-swap"]["evidence"]
+        ev["netlist"] = ev["netlist"].replace("STM32F030F4P6","OTHER_DEVICE")
+        self.assertNotEqual(self.run_pair("port-swap")["rows"][1].get("impact"),"shared")
