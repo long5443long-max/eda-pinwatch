@@ -34,7 +34,7 @@ section.focus{padding:18px 20px;margin:18px 0;border-left:5px solid #bd492b}
     .cmd{color:#13545a;background:#edf5f3;padding:12px;border-radius:8px;font-size:15px}
     @media(max-width:680px){summary span{float:none;display:block}.sample{padding:10px}main{padding:9px}}
     </style><main><div class="cover"><small>PINWATCH　/　CLI 实时导出</small><h1>13 组与预期一致</h1><p>先看共享支路，再看单口换针与网络合并。展开任意案例，可查命令、逐针结果及原始证据。</p></div><h2>同一批样板，两种检查方法</h2><section><table style="min-width:490px"><tr><th>检查方法</th><th>命中</th><th>误报</th><th>漏报</th><th>正确排除</th></tr><tr><td>只看网名</td><td>3</td><td>1</td><td>11</td><td>45</td></tr><tr><td>改板哨兵</td><td>14</td><td>0</td><td>0</td><td>46</td></tr></table></section><p>按针次计数。缺映射和导出失败预期返回 2，两组均不参加计数。结果仅覆盖随附样板。</p><details class="sample" open><summary>共享供电支路脱落　·　branch<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case branch --live --out reports/branch</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　branch　·　2026-12-31 11:52:11</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　branch　·　2026-12-31 13:22:36</span></header>
 <div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
 <h1>发现接线风险</h1><p>已查 8 针　风险 2　待核实 0　/　J1.1, J2.1</p></div><svg viewBox="0 0 390 240" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38h65 M215 38h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="42">×</text><circle cx="94" cy="38" r="5" fill="#ffa178"/><circle cx="280" cy="38" r="5" fill="#ffa178"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text><path d="M94 142h65 M215 142h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="146">×</text><circle cx="94" cy="142" r="5" fill="#ffa178"/><circle cx="280" cy="142" r="5" fill="#ffa178"/><text x="0" y="147">J2.1</text><text x="302" y="147">J2.1</text><path d="M94 168 C173 168,205 168,280 168" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="168" r="5" fill="#72dfc3"/><circle cx="280" cy="168" r="5" fill="#72dfc3"/><text x="0" y="173">J2.2</text><text x="302" y="173">J2.2</text><path d="M94 194 C173 194,205 194,280 194" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="194" r="5" fill="#72dfc3"/><circle cx="280" cy="194" r="5" fill="#72dfc3"/><text x="0" y="199">J2.3</text><text x="302" y="199">J2.3</text><path d="M94 220 C173 220,205 220,280 220" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="220" r="5" fill="#72dfc3"/><circle cx="280" cy="220" r="5" fill="#72dfc3"/><text x="0" y="225">J2.4</text><text x="302" y="225">J2.4</text></svg></div><section class="focus"><h2>优先核对 U1.5 · 3V3</h2><p>新版针位没有导线或重叠引脚。影响 J1.1、J2.1。</p><small>Schematic1/P1　·　新版坐标 (720, -400)　·　按导出的几何数据绘制，仅显示针位和导线</small><div class="twins"><svg viewBox="0 0 480 160" role="img" aria-label="旧版 U1.5"><text x="14" y="21">旧版 · U1.5 (720, -400)</text><svg x="0" y="30" width="480" height="130" viewBox="0 30 480 130" overflow="hidden"><polyline points="240,45 -80,45" fill="none" stroke="#28846c" stroke-width="3"/><polyline points="240,85 -80,85" fill="none" stroke="#28846c" stroke-width="3"/><circle cx="240" cy="45" r="5" fill="#175867"/><text x="256" y="49">U1.16</text><circle cx="240" cy="85" r="5" fill="#175867"/><text x="256" y="89">U1.5</text><circle cx="240" cy="85" r="11" fill="none" stroke="#175867" stroke-width="2"/></svg></svg><svg viewBox="0 0 480 160" role="img" aria-label="新版 U1.5"><text x="14" y="21">新版 · U1.5 (720, -400)</text><svg x="0" y="30" width="480" height="130" viewBox="0 30 480 130" overflow="hidden"><polyline points="240,45 -80,45" fill="none" stroke="#28846c" stroke-width="3"/><circle cx="240" cy="45" r="5" fill="#175867"/><text x="256" y="49">U1.16</text><circle cx="240" cy="85" r="5" fill="#bd492b"/><text x="256" y="89">U1.5</text><circle cx="240" cy="85" r="11" fill="none" stroke="#bd492b" stroke-width="2"/></svg></svg></div></section><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r1"><td class="mono"><b>J1.1</b></td>
@@ -60,7 +60,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   133e236657613eac9d6d1a8e4647ffe9eed55995473fb8ae782d328424ff6bac
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   efa780254ceb4cfbe3be3f8cc01505338a83d3f035ae1e68dee78ce7b2900a02</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -349,7 +350,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   5277bd2aa1fc44b74c4c0e0af36463e68236dc93624d10975da0660293222d29
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   78733042b77437ac995214d697a074d7fff1f4ca14d76fcf60ddd8d22237ee6f</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -631,16 +633,16 @@ U1-15 STM32F030F4P6-VSS Passive
 J2-4 PZ254V-11-04P-4 Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>仅第二接口换针　·　port-swap<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case port-swap --live --out reports/port-swap</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　port-swap　·　2026-12-31 11:52:40</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　port-swap　·　2026-12-31 13:23:02</span></header>
 <div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
 <h1>发现接线风险</h1><p>已查 8 针　风险 4　待核实 0　/　J1.2, J1.3, J2.2, J2.3</p></div><svg viewBox="0 0 390 240" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64h65 M215 64h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="68">×</text><circle cx="94" cy="64" r="5" fill="#ffa178"/><circle cx="280" cy="64" r="5" fill="#ffa178"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90h65 M215 90h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="94">×</text><circle cx="94" cy="90" r="5" fill="#ffa178"/><circle cx="280" cy="90" r="5" fill="#ffa178"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text><path d="M94 142 C173 142,205 142,280 142" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="142" r="5" fill="#72dfc3"/><circle cx="280" cy="142" r="5" fill="#72dfc3"/><text x="0" y="147">J2.1</text><text x="302" y="147">J2.1</text><path d="M94 168 C173 168,205 194,280 194" fill="none" stroke="#ffa178" stroke-width="3"/><circle cx="94" cy="168" r="5" fill="#ffa178"/><circle cx="280" cy="168" r="5" fill="#ffa178"/><text x="0" y="173">J2.2</text><text x="302" y="173">J2.2</text><path d="M94 194 C173 194,205 168,280 168" fill="none" stroke="#ffa178" stroke-width="3"/><circle cx="94" cy="194" r="5" fill="#ffa178"/><circle cx="280" cy="194" r="5" fill="#ffa178"/><text x="0" y="199">J2.3</text><text x="302" y="199">J2.3</text><path d="M94 220 C173 220,205 220,280 220" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="220" r="5" fill="#72dfc3"/><circle cx="280" cy="220" r="5" fill="#72dfc3"/><text x="0" y="225">J2.4</text><text x="302" y="225">J2.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
 <td><b class="mono">3V3</b><small class="mono">J2.1 · U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">J2.1 · U1.16 · U1.5</small></td>
 <td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r1"><td class="mono"><b>J1.2</b></td>
 <td><b class="mono">UART_TX</b><small class="mono">J2.2 · U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">J2.3 · U1.8</small></td>
-<td class="pill" style="color:#bb4529">去向变化</td><td>核实增减的端点和线束接法<div class="diff">移出 J2.2</div><div class="diff">移入 J2.3</div></td></tr><tr class="r1"><td class="mono"><b>J1.3</b></td>
+<td class="pill" style="color:#bb4529">去向变化</td><td>同网连带变化。非接口对端未变，请先查另一接口的针号<div class="diff">移出 J2.2</div><div class="diff">移入 J2.3</div></td></tr><tr class="r1"><td class="mono"><b>J1.3</b></td>
 <td><b class="mono">UART_RX</b><small class="mono">J2.3 · U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">J2.2 · U1.9</small></td>
-<td class="pill" style="color:#bb4529">去向变化</td><td>核实增减的端点和线束接法<div class="diff">移出 J2.3</div><div class="diff">移入 J2.2</div></td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
+<td class="pill" style="color:#bb4529">去向变化</td><td>同网连带变化。非接口对端未变，请先查另一接口的针号<div class="diff">移出 J2.3</div><div class="diff">移入 J2.2</div></td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
 <td><b class="mono">GND</b><small class="mono">J2.4 · U1.15</small></td><td><b class="mono">GND</b><small class="mono">J2.4 · U1.15</small></td>
 <td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J2.1</b></td>
 <td><b class="mono">3V3</b><small class="mono">J1.1 · U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">J1.1 · U1.16 · U1.5</small></td>
@@ -657,7 +659,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   133e236657613eac9d6d1a8e4647ffe9eed55995473fb8ae782d328424ff6bac
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   efa780254ceb4cfbe3be3f8cc01505338a83d3f035ae1e68dee78ce7b2900a02</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -946,7 +949,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   0eb0c0fe45615afcbcc93bab178970618c462ceee1b6f263e2f227675b52ba4f
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   1598b3441d96d3e01a5722d44d502254fba7f249603fc999f5aa6fe6e03717f8</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -1229,7 +1233,7 @@ U1-15 STM32F030F4P6-VSS Passive
 J2-4 PZ254V-11-04P-4 Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>收发网络合并　·　merge<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case merge --live --out reports/merge</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　merge　·　2026-12-31 11:52:54</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　merge　·　2026-12-31 13:23:13</span></header>
 <div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
 <h1>发现接线风险</h1><p>已查 8 针　风险 4　待核实 0　/　J1.2, J1.3, J2.2, J2.3</p></div><svg viewBox="0 0 390 240" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64h65 M215 64h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="68">×</text><circle cx="94" cy="64" r="5" fill="#ffa178"/><circle cx="280" cy="64" r="5" fill="#ffa178"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90h65 M215 90h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="94">×</text><circle cx="94" cy="90" r="5" fill="#ffa178"/><circle cx="280" cy="90" r="5" fill="#ffa178"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text><path d="M94 142 C173 142,205 142,280 142" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="142" r="5" fill="#72dfc3"/><circle cx="280" cy="142" r="5" fill="#72dfc3"/><text x="0" y="147">J2.1</text><text x="302" y="147">J2.1</text><path d="M94 168h65 M215 168h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="172">×</text><circle cx="94" cy="168" r="5" fill="#ffa178"/><circle cx="280" cy="168" r="5" fill="#ffa178"/><text x="0" y="173">J2.2</text><text x="302" y="173">J2.2</text><path d="M94 194h65 M215 194h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="198">×</text><circle cx="94" cy="194" r="5" fill="#ffa178"/><circle cx="280" cy="194" r="5" fill="#ffa178"/><text x="0" y="199">J2.3</text><text x="302" y="199">J2.3</text><path d="M94 220 C173 220,205 220,280 220" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="220" r="5" fill="#72dfc3"/><circle cx="280" cy="220" r="5" fill="#72dfc3"/><text x="0" y="225">J2.4</text><text x="302" y="225">J2.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 UART_RX</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
@@ -1255,7 +1259,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   133e236657613eac9d6d1a8e4647ffe9eed55995473fb8ae782d328424ff6bac
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   efa780254ceb4cfbe3be3f8cc01505338a83d3f035ae1e68dee78ce7b2900a02</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -1544,7 +1549,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   05042387c2f8ab7226e122c0e391e1fbb089852360d9a1563800cedf9d5d6b66
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   5a0fb080aa25d65c0d4e3e5765f4e76ff8cf9d84aced8770f470c5486f0e6114</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -1824,7 +1830,7 @@ U1-15 STM32F030F4P6-VSS Passive
 J2-4 PZ254V-11-04P-4 Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>恢复共享支路　·　restored<span>预期 0　实测 0</span></summary><pre class="cmd">python3 pinwatch.py --case restored --live --out reports/restored</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　restored　·　2026-12-31 11:52:25</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　restored　·　2026-12-31 13:22:48</span></header>
 <div class="hero"><div class="lead"><small style="color:#7ae2c5">EXIT 00　 /　Board1　·　接口复核</small>
 <h1>范围内未发现风险</h1><p>已查 8 针　风险 0　待核实 0</p></div><svg viewBox="0 0 390 240" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text><path d="M94 142 C173 142,205 142,280 142" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="142" r="5" fill="#72dfc3"/><circle cx="280" cy="142" r="5" fill="#72dfc3"/><text x="0" y="147">J2.1</text><text x="302" y="147">J2.1</text><path d="M94 168 C173 168,205 168,280 168" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="168" r="5" fill="#72dfc3"/><circle cx="280" cy="168" r="5" fill="#72dfc3"/><text x="0" y="173">J2.2</text><text x="302" y="173">J2.2</text><path d="M94 194 C173 194,205 194,280 194" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="194" r="5" fill="#72dfc3"/><circle cx="280" cy="194" r="5" fill="#72dfc3"/><text x="0" y="199">J2.3</text><text x="302" y="199">J2.3</text><path d="M94 220 C173 220,205 220,280 220" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="220" r="5" fill="#72dfc3"/><circle cx="280" cy="220" r="5" fill="#72dfc3"/><text x="0" y="225">J2.4</text><text x="302" y="225">J2.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
@@ -1850,7 +1856,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   133e236657613eac9d6d1a8e4647ffe9eed55995473fb8ae782d328424ff6bac
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   efa780254ceb4cfbe3be3f8cc01505338a83d3f035ae1e68dee78ce7b2900a02</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -2139,7 +2146,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   133e236657613eac9d6d1a8e4647ffe9eed55995473fb8ae782d328424ff6bac
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   197b39811f80e0281a4e36f969ccb27fcca6a1b7150d6d697067a7cad7f6ca31</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -2422,7 +2430,7 @@ U1-15 STM32F030F4P6-VSS Passive
 J2-4 PZ254V-11-04P-4 Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>原样重开　·　same<span>预期 0　实测 0</span></summary><pre class="cmd">python3 pinwatch.py --case same --live --out reports/same</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　same　·　2026-12-31 11:50:00</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　same　·　2026-12-31 13:20:51</span></header>
 <div class="hero"><div class="lead"><small style="color:#7ae2c5">EXIT 00　 /　Board1　·　接口复核</small>
 <h1>范围内未发现风险</h1><p>已查 4 针　风险 0　待核实 0</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
@@ -2440,7 +2448,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   a68f440a4a249e151390c8667b5b2aec2510e54a46476f8da11b431835437ac2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -2637,7 +2646,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   a68f440a4a249e151390c8667b5b2aec2510e54a46476f8da11b431835437ac2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -2828,7 +2838,7 @@ J1-4 PZ254V-11-04P-4 Passive
 U1-15 STM32F030F4P6-VSS Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>仅改名　·　rename<span>预期 0　实测 0</span></summary><pre class="cmd">python3 pinwatch.py --case rename --live --out reports/rename</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　rename　·　2026-12-31 11:50:12</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　rename　·　2026-12-31 13:21:02</span></header>
 <div class="hero"><div class="lead"><small style="color:#7ae2c5">EXIT 00　 /　Board1　·　接口复核</small>
 <h1>范围内未发现风险</h1><p>已查 4 针　风险 0　待核实 0</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 DEBUG_TX　消失 UART_TX</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
@@ -2846,7 +2856,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   a68f440a4a249e151390c8667b5b2aec2510e54a46476f8da11b431835437ac2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -3043,7 +3054,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   0ed77f6adc5624cb7167409ddf057037c8e215842501c2e335c54c0ae36324e5
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   f584532ffe0d8cb918ceec9073f538109503975b6c2db807b49fd9a028b12ff2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -3234,7 +3246,7 @@ J1-4 PZ254V-11-04P-4 Passive
 U1-15 STM32F030F4P6-VSS Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>两针互换　·　swap<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case swap --live --out reports/swap</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　swap　·　2026-12-31 11:50:27</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　swap　·　2026-12-31 13:21:14</span></header>
 <div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
 <h1>发现接线风险</h1><p>已查 4 针　风险 2　待核实 0　/　J1.2, J1.3</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 90,280 90" fill="none" stroke="#ffa178" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#ffa178"/><circle cx="280" cy="64" r="5" fill="#ffa178"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 64,280 64" fill="none" stroke="#ffa178" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#ffa178"/><circle cx="280" cy="90" r="5" fill="#ffa178"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
@@ -3252,7 +3264,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   a68f440a4a249e151390c8667b5b2aec2510e54a46476f8da11b431835437ac2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -3449,7 +3462,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   e28eb6d4ee199cdafc11d30667dc7e8a65896b6869ad513692d6bdbad5118175
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   7ee0f336e5da1b99aefbf18ac2e31b4e323f59728fe17e931f99491a478f5d8e</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -3640,7 +3654,7 @@ J1-4 PZ254V-11-04P-4 Passive
 U1-15 STM32F030F4P6-VSS Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>断地　·　ground<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case ground --live --out reports/ground</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　ground　·　2026-12-31 11:50:42</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　ground　·　2026-12-31 13:21:26</span></header>
 <div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
 <h1>发现接线风险</h1><p>已查 4 针　风险 1　待核实 0　/　J1.4</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116h65 M215 116h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="120">×</text><circle cx="94" cy="116" r="5" fill="#ffa178"/><circle cx="280" cy="116" r="5" fill="#ffa178"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
@@ -3658,7 +3672,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   a68f440a4a249e151390c8667b5b2aec2510e54a46476f8da11b431835437ac2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -3855,7 +3870,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   be1e7f5c7bf8a67f618cebf2237c51558ac948efcd9afc9d2228cd8cfbbdb448
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   20ca221ddda57c07f8434111a8d7fe5d7d734f8ad0e4a0dc340ff40362fb5dd0</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -4045,7 +4061,7 @@ GND
 U1-15 STM32F030F4P6-VSS Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>供电变化　·　power<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case power --live --out reports/power</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　power　·　2026-12-31 11:50:59</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　power　·　2026-12-31 13:21:38</span></header>
 <div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
 <h1>发现接线风险</h1><p>已查 4 针　风险 1　待核实 0　/　J1.1</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#ffa178" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#ffa178"/><circle cx="280" cy="38" r="5" fill="#ffa178"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 5V　消失 3V3</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r1"><td class="mono"><b>J1.1</b></td>
@@ -4063,7 +4079,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   a68f440a4a249e151390c8667b5b2aec2510e54a46476f8da11b431835437ac2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -4260,7 +4277,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   8bcf1d1770b6bb3dd054fd1f1fbd44a9171a6b4d36f6d443be579385358d95e1
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   4f1f3b2bc6c2626119f4447c5c771b82f97d7e90340997a59ba1ccdfa01c79c9</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -4451,7 +4469,7 @@ J1-4 PZ254V-11-04P-4 Passive
 U1-15 STM32F030F4P6-VSS Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>缺位号映射　·　ref<span>预期 2　实测 2</span></summary><pre class="cmd">python3 pinwatch.py --case ref --live --out reports/ref</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　ref　·　2026-12-31 11:51:15</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　ref　·　2026-12-31 13:21:50</span></header>
 <div class="hero"><div class="lead"><small style="color:#ffd181">EXIT 02　 /　Board1　·　接口复核</small>
 <h1>证据不足</h1><p>已查 4 针　风险 0　待核实 4</p></div></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r2"><td class="mono"><b>J1.1</b></td>
@@ -4469,7 +4487,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   a68f440a4a249e151390c8667b5b2aec2510e54a46476f8da11b431835437ac2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -4666,7 +4685,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   dbda86ef9bc745cee4b228263c6a4dfb419d2f7c8cd2f648f2cce47101951108
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   ec016a6a53322596b660f2fcf09102c09766be970688ce64effca9a5f9f08d14</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J7
@@ -4857,7 +4877,7 @@ J7-4 PZ254V-11-04P-4 Passive
 U1-15 STM32F030F4P6-VSS Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>补齐映射　·　mapped<span>预期 0　实测 0</span></summary><pre class="cmd">python3 pinwatch.py --case ref --map J1=J7 --live --out reports/mapped</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　ref　·　2026-12-31 11:51:29</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　ref　·　2026-12-31 13:22:02</span></header>
 <div class="hero"><div class="lead"><small style="color:#7ae2c5">EXIT 00　 /　Board1　·　接口复核</small>
 <h1>范围内未发现风险</h1><p>已查 4 针　风险 0　待核实 0</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J7.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J7.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J7.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J7.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1 → J7.1</b></td>
@@ -4875,7 +4895,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   a68f440a4a249e151390c8667b5b2aec2510e54a46476f8da11b431835437ac2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -5072,7 +5093,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   dbda86ef9bc745cee4b228263c6a4dfb419d2f7c8cd2f648f2cce47101951108
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   ec016a6a53322596b660f2fcf09102c09766be970688ce64effca9a5f9f08d14</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J7
@@ -5263,7 +5285,7 @@ J7-4 PZ254V-11-04P-4 Passive
 U1-15 STM32F030F4P6-VSS Passive 
 )
 </pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>导出失败　·　failure<span>预期 2　实测 2</span></summary><pre class="cmd">python3 pinwatch.py --case failure --live --out reports/mapped</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　failure　·　2026-12-31 11:51:43</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　failure　·　2026-12-31 13:22:13</span></header>
 <div class="hero"><div class="lead"><small style="color:#ffd181">EXIT 02　 /　Board1　·　接口复核</small>
 <h1>证据不足</h1><p>新版导出失败 · CLI invoke 失败：EXECUTION_ERROR 板名未匹配，请核实 Board 名称。请核实输入并重新导出。</p></div></div><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
 source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
@@ -5272,7 +5294,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   a68f440a4a249e151390c8667b5b2aec2510e54a46476f8da11b431835437ac2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -5468,7 +5491,7 @@ board   MissingBoard
 step   图页就绪、同步与导出
 version   4.1.148.7025a4ca
 original_unchanged   True</pre><details><summary>Protel 2</summary><pre>本次没有网表</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>换回复验　·　fixed<span>预期 0　实测 0</span></summary><pre class="cmd">python3 pinwatch.py --case fixed --live --out reports/fixed</pre>
-<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　fixed　·　2026-12-31 11:51:57</span></header>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　fixed　·　2026-12-31 13:22:24</span></header>
 <div class="hero"><div class="lead"><small style="color:#7ae2c5">EXIT 00　 /　Board1　·　接口复核</small>
 <h1>范围内未发现风险</h1><p>已查 4 针　风险 0　待核实 0</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
 <section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
@@ -5486,7 +5509,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   a68f440a4a249e151390c8667b5b2aec2510e54a46476f8da11b431835437ac2</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1
@@ -5683,7 +5707,8 @@ step   已导出
 version   4.1.148.7025a4ca
 sheet   Schematic1/P1
 net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
-original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+original_unchanged   True
+evidence_sha256   f21e50192b6362d303d94c6d1f608b3731f81ee10b148225118587f1e5d60dc8</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
 [
 DESIGNATOR
 J1

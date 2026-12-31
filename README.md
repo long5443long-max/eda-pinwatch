@@ -1,8 +1,16 @@
 # 改板哨兵 · PinWatch
 
-**改完板，旧线束还能插吗？** 嘉立创 EDA 专业版的用户可以用这个本地命令行工具比较两版原理图，按连接器的物理针号，核对每一针接到哪些器件引脚。
+**补回一条供电线，为什么又多出四个报警？** 两个接口共用串口。改版时 J2 的收发针接反，J1 到芯片的线没有动，和它同网的 J2 针号却变了。先查 J2，避免把原本正确的 J1 也换掉。
 
-[2 分 09 秒普通话演示](demo.mp4) · [视频章节](DEMO.md) · [目标验收表](ACCEPTANCE.md) · [离线验收页](review.html) · [13 组实测证据](verification.zip) · [CLI 预检](CLI-PREFLIGHT.md)
+改板哨兵从嘉立创 EDA 专业版 CLI 读取两版原理图，逐针比较完整对端。拿到修复版后，还能以同一份旧板为基准，区分已恢复、仍有风险和新增风险的针位。全程在本机运行。
+
+**[下载离线试用页 lab.html](lab.html)**　点击 GitHub 文件页的 Download raw file，保存后双击打开。切换三个候选版，观察 J2 接错、两网合并和正常恢复。无需安装或登录，页面不访问网络。
+
+[![换针候选版的复验结果。供电恢复两针，新增风险四针，右侧 J2 到芯片的两条线交叉。](recheck.png)](lab.html)
+
+[2 分 38 秒普通话演示](demo.mp4) · [视频章节](DEMO.md) · [目标验收表](ACCEPTANCE.md) · [离线验收页](review.html) · [13 组实测证据](verification.zip) · [CLI 预检](CLI-PREFLIGHT.md)
+
+## 从一组串口开始
 
 ![在串口换线样板中，旧版 J1.2 对应的 U1.8 移到新版 J1.3，旧版 J1.3 对应的 U1.9 移到新版 J1.2](preview.png)
 
@@ -27,7 +35,23 @@ python3 review.py
 python3 -m unittest -v
 ```
 
-第一条命令逐次启动检查进程，对照预先标注的针号、判断与退出码。预期显示 13 行 `PASS`，最后生成 `reports/review/review.html` 和 `verification.zip`。第二条命令预期显示 22 项测试通过。批量验收出现非预期结果会停止，须以本次命令成功退出为准。
+第一条命令逐次启动检查进程，对照预先标注的针号、判断与退出码。预期依次显示 13 组案例通过、两种方法的对照计数和 `PASS recheck  port-swap=1  merge=1  restored=0`。在 `reports/review/` 中打开 `lab.html` 切换三种修复结果，打开 `review.html` 核对原始记录，或解压 `verification.zip` 逐案检查。第二条命令预期显示 34 项测试通过。批量验收出现非预期结果会停止，须以本次命令成功退出为准。
+
+### 用自己的两份报告做修复复验
+
+例如基准板 A 的两路接口共用电源。改动版 B 丢失支路，候选版 C 恢复供电。将 A 对 B 和 A 对 C 的两份报告交给 `recheck.py`，便能检查旧问题是否消除、有无新增风险。两次都以 A 为旧版。用随附样板试一次，每行独立执行。
+
+```sh
+python3 pinwatch.py --case branch
+python3 pinwatch.py --case port-swap
+python3 pinwatch.py --case restored
+python3 recheck.py reports/branch/report.json reports/port-swap/report.json --out reports/crossed
+python3 recheck.py reports/branch/report.json reports/restored/report.json --out reports/repaired
+```
+
+前 3 行预期依次返回 1、1、0。第 4 行返回 1，打开 `reports/crossed/recheck.html` 可查已恢复的两针及新增的四针。第 5 行返回 0，两针恢复，无新增。旁边的 `recheck.json` 可供构建脚本读取，`shared` 标识同网连带变化，仍须核查。
+
+实际使用时，每次检查采用不同输出目录。首份报告须有确认的风险，任一报告证据不足、复算不符或基准、规则、位号映射、CLI 版本和导出方式不一致，复验返回 2。旧版本缺几何摘要时请重新导出。摘要用于发现意外混用和损坏，无法认证报告来源。仅使用可信输入，始终以本次进程退出码为准。
 
 ### 分别运行
 
@@ -111,6 +135,8 @@ python3 pinwatch.py --old "revA/Board.eprj3" --new "revB/Board.eprj3" --rules my
 建议先独立按 [试用任务卡](TRY.md) 跑一次，再对照答案。如需报告问题，只提供自制样板的命令、版本和差异即可，不要上传私有工程、路径、账号或客户网表。
 
 ### 适用边界
+
+只有网名未变、仍有稳定的非接口对端，且差异局限在其他监测接口时，才标注同网连带变化。该提示用于确定检查顺序，不能证明故障根因。同针仍有风险可能是另一个问题，需核对前后去向。
 
 仅在两个旧网络的完整端点都进入同一个新网时标注「网络合并」。部分端点转移会列为去向变化。对端位号相同但型号或封装改变时，会要求进一步核实。几何局部图只表示导线和物理针位，不包含完整符号或 PCB 走线。
 
