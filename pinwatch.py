@@ -34,7 +34,10 @@ def run(args):
     print("改板哨兵  / ", mode, " / ",result["case"], flush=True)
     stage = "读取规则"
     try:
-        rules = result["rules"] = load(args.rules)
+        rules = load(args.rules)
+        if not isinstance(rules,dict):
+            raise ValueError("规则必须为 JSON 对象")
+        result["rules"] = rules
         mapping = result["mapping"] = {}
         for pair in args.map:
             ref, target = pair.split("=")

@@ -102,6 +102,14 @@ def classify(old, new, role, roles):
 
 
 def compare(before, after, rules, mapping):
+    if not isinstance(rules,dict) or not isinstance(rules.get("board"),str) or not rules["board"]:
+        raise ValueError("请指定唯一板名")
+    if not isinstance(rules.get("roles"),dict) or not isinstance(rules.get("connectors"),list):
+        raise ValueError("规则缺少角色表或连接器清单")
+    for c in rules["connectors"]:
+        if not isinstance(c["pins"],dict) or not all(isinstance(v,str) and v.strip() for v in
+                [c["ref"],c["footprint"],*c["pins"],*c["pins"].values(),*rules["roles"].values()]):
+            raise ValueError("位号、封装、针号和角色需使用非空字符串")
     a, b = (Circuit(e,rules["board"]) for e in (before,after))
     cons, roles = rules["connectors"], rules["roles"]
     refs = [c["ref"] for c in cons]
