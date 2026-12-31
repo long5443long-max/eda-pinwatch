@@ -1,39 +1,73 @@
-# 改板哨兵
+# 改板哨兵 · PinWatch
 
-嘉立创 EDA 接口逐针改版检查工具 · 工具生态赛道
+**改完板，旧线束还能插吗？** 嘉立创 EDA 专业版的用户可以用这个本地命令行工具比较两版原理图，按连接器的物理针号，核对每一针接到哪些器件引脚。
 
-**旧线束插到新版板子上，原来的第二针还接到同一个地方吗？** 改板哨兵计划从两版原理图中提取连接关系，给硬件工程师一张按连接器物理针号排列的对照表。
+[87 秒演示](demo.mp4) · [视频章节](DEMO.md) · [目标验收表](ACCEPTANCE.md) · [九组实测报告](verification.zip) · [CLI 预检](CLI-PREFLIGHT.md)
 
-目前处于立项审核阶段。仓库收录需求、目标验收表和独立的 CLI 预检记录。正式开发尚未开始，暂未提供可执行程序。
+![在串口换线样板中，旧版 J1.2 对应的 U1.8 移到新版 J1.3，旧版 J1.3 对应的 U1.9 移到新版 J1.2](preview.png)
 
-## 一次容易漏掉的改动
+这两版工程里，`UART_TX` 和 `UART_RX` 都在。清点网名看不出变化。逐针追踪会看到 J1.2 从 U1.8 改接 U1.9，J1.3 则反向变化。若只把 UART_TX 改名为 DEBUG_TX，去向和已声明的角色都相同，工具会记作「仅改名」。
 
-假设工程中的 `UART_TX` 和 `UART_RX` 两个网名都保留，连接器的两根信号线却交换了位置。按网名清点，两版清单相同。按物理针号追踪，预期能看到以下差异。
+## 一分钟复现
 
-| 针号 | 旧版连接 | 新版连接 | 预期提示 |
-| --- | --- | --- | --- |
-| J1.1 | 3V3 | 3V3 | 供电标识保持一致 |
-| J1.2 | UART_TX → U1.8 | UART_RX → U1.9 | 与 J1.3 对调 |
-| J1.3 | UART_RX → U1.9 | UART_TX → U1.8 | 与 J1.2 对调 |
-| J1.4 | GND | GND | 接地保持一致 |
+安装 Python 3.10 或更新版本，下载仓库 ZIP 并完整解压。在含 `pinwatch.py` 的目录打开终端。仅使用标准库，无需安装其他 Python 包。以下命令单独运行，前两条分别演示退出码 0 和 1。
 
-这是手工标注的设计示例。实际报告还需列出每个网络上除被查引脚外的全部端点。
+```sh
+python3 pinwatch.py --case rename
+python3 pinwatch.py --case swap
+python3 pinwatch.py --case ground
+python3 pinwatch.py --case ref
+python3 pinwatch.py --case ref --map J1=J7 --out reports/mapped
+python3 pinwatch.py --case fixed
+python3 -m unittest -v
+```
 
-## 计划工作方式
+打开 `reports/swap/report.html`，查看高亮的两针、复核建议和可展开的网表。旁边的 `report.json` 保存规则、映射、输入摘要、原始网表、导线和引脚几何。查看[每条命令的预期结果](ACCEPTANCE.md)。
 
-1. **选定接口。** 提供两份本地 `.eprj3` 工程副本、板名、待查位号及已确认的针脚对应关系。记录供电、地线和信号角色约束。
-2. **重新导出。** 用嘉立创 EDA 专业版 CLI 分别打开副本，确认图页就绪，再调用 `sch_Netlist.getNetlist("Protel2")`。每次导出关联工程摘要、工具版本和日志。
-3. **逐针核对。** 先核实封装和位号映射，再比较端点集合。只有信号角色相容、端点一致时才把网名变化记为改名。供电与地线单独检查。
-4. **给出证据。** 在本地生成中文 HTML 和 JSON。对已确认的风险列出针号和新旧去向，对不确定项列出缺少的证据及复查方法。源工程保持原样。
+- **0**　已配置针位在本次检查范围内未发现风险，也可能包含单纯改名。
+- **1**　存在接线风险，检查报告标出的针位。示例 `swap`、`ground`、`power` 应当返回 1。
+- **2**　证据不足或输入有误，先纠正映射、工程或导出问题。已知风险仍保留在逐针表里。脚本集成时请先检查进程退出码，每次使用独立的输出目录。
 
-检查范围限于原理图连接。网络标识无法证明实际电压，插头朝向、实物接线和上电安全仍需另行核查。
+默认示例从 [boards.zip](boards.zip) 读取自制工程，检查工程与 [captures.json](captures.json) 中的摘要后回放实测证据。`failure` 在回放时注入错板名错误。回放不会启动 EDA。
 
-## 验收与复现
+## 通过嘉立创专业版重新导出
 
-- [目标验收表](ACCEPTANCE.md)给出基准板、改动方法、期望退出码和复核标准。
-- [CLI 预检记录](CLI-PREFLIGHT.md)说明已在独立工程上验证的导出能力及其局限。
-- 立项通过后将随开发提交自制工程、可运行案例、安装步骤和逐例命令。演示将覆盖真实输入、换针定位、异常处理及修正后复验。
+本次实测环境为 macOS arm64、Python 3.11.6、嘉立创 EDA 专业版 4.1.148.7025a4ca。安装带 CLI 的桌面专业版并启动，确认 `doctor` 显示已连接且版本匹配。工具会查找 PATH 中的 `lceda-pro` 及 macOS 的两个 Applications 目录。其他安装位置可以设置环境变量 `PINWATCH_EDA` 指向可执行文件。
 
-[活动主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem) · [参赛答疑](https://oshwhub.com/article/article_lmhssouw)
+```sh
+# 若安装在个人「应用程序」目录
+export PINWATCH_EDA="$HOME/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro"
+"$PINWATCH_EDA" doctor
+python3 pinwatch.py --case swap --live
+python3 pinwatch.py --case failure --live
+python3 pinwatch.py --case fixed --live
+PINWATCH_LIVE=1 python3 -m unittest -v
+```
+
+`--live` 对两版都重新导出。失败时不会读取快照兜底。全套测试中的九组命令改走真实 CLI，另外十项边界测试使用受控输入。只想查看已经完成的运行，可以解压 `verification.zip`，逐例打开 HTML。
+
+## 检查自己的工程
+
+1. 先保存两版完整的文件夹工程。每版单独一个目录，顶层放一份 `.eprj3` 文件和配套的 `sch`、`panel`、`pcb` 等目录。输入应来自可信的本地工程。
+2. 复制 [rules.json](rules.json) 为 `my-rules.json`。填入两版共用的板名、连接器旧位号、精确封装名及需要核对的物理针号。`connectors` 可以列多个接口。`pins` 和 `roles` 的角色要一致，电源和地分别用保留值 `power`、`ground`。新旧信号网名只有在已确认等价时才使用相同的角色。
+3. 确认两版中其余器件的位号和引脚含义稳定。若连接器改号，先在图纸上确认封装和每个针号确实对应，再追加 `--map J1=J7`。多组映射可以重复指定。不会自动猜测位号。
+4. 执行下列命令，替换工程路径。自有工程始终使用实时模式。
+
+```sh
+python3 pinwatch.py --old "revA/Board.eprj3" --new "revB/Board.eprj3" --rules my-rules.json --out reports/review
+```
+
+### 证据如何形成
+
+- [导出](eda_bridge.py)　计算工程文件摘要，把受支持的文件复制进独立临时目录。逐版创建离线无界面会话，等待工程、图页和画布就绪，读取 `sch_Netlist.getNetlist("Protel2")`、导线及引脚坐标。关闭本次创建的会话，再核对原件摘要。
+- [比对](circuit.py)　从网络端点中剔除被查引脚，比较其余端点全集。对端互换时标注双方。缺少网表端点时还要查几何，只有引脚存在且没有导线或重叠引脚等证据支持时才报告悬空。
+- [报告](report.py)　按针号输出旧网名、新网名、全部对端和建议。HTML 不请求外部资源。报告包含原理图信息，请勿将私有工程的报告直接对外分享。
+- [重建案例](make_cases.py)　在独立的仓库副本中运行 `python3 make_cases.py`。脚本从基准板生成派生工程，等待保存，关闭后重新导出。它会覆盖当前工作目录的 `boards.zip` 和 `captures.json`，日常检查无需运行。
+
+### 适用边界
+
+按指定板的一张原理图页和已列出的针号检查。仅验证了随附的文件夹工程、标准器件、直连导线和本版本 Protel 2 输出。多页、总线、隐藏电源脚、复杂层级、跨版器件重编号及特殊符号需要另行复核。网络名无法证明真实电压或行为相同。请另核插头朝向、线序、器件电气特性和实物安全。样板仅用于测试，尤其不要按 5V 变体制板或上电。
+
+[嘉立创 EDA 工具生态赛道](https://oshwhub.com/activities/ai-hardware-tool-ecosystem) · [活动答疑](https://oshwhub.com/article/article_lmhssouw)
 
 #嘉立创EDA AI生态热身赛
