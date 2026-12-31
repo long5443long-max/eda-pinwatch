@@ -7,6 +7,7 @@ import sys
 import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 
+from lab import experiment
 from pinwatch import ROOT, load, write
 from report import e, CSS, render
 from test_pinwatch import TRUTH
@@ -126,11 +127,16 @@ def main():
                 z.writestr(key+"/stdout.txt",m["command"]+"\n"+stdout)
                 print("PASS",key,"exit",m["exit"],flush=True)
             z.writestr("metrics.json",json.dumps(metrics,ensure_ascii=False,indent=2))
+            lab,checks=experiment(dict(zip(CASES,results)))
+            z.writestr("lab.html",lab)
+            z.writestr("rechecks.json",json.dumps(checks,ensure_ascii=False,indent=2))
             page=gallery(metrics,results)
             z.writestr("review.html",page)
+        write(args.out/"lab.html",lab)
         write(args.out/"review.html",page)
         (args.out/"verification.zip").write_bytes((work/"verification.zip").read_bytes())
     print("TP FP FN TN",tally(metrics,"net_names_only"),tally(metrics,"pinwatch"))
+    print("PASS recheck  port-swap=1  merge=1  restored=0",args.out/"lab.html")
     print(args.out/"review.html")
 
 

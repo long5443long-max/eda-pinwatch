@@ -21,6 +21,12 @@ def load(path):
     return json.loads(path.read_text(encoding="utf8"))
 
 
+def evidence_digest(ev):
+    """Include pin geometry and paths in the integrity check, not only the netlist."""
+    return digest(json.dumps(ev, sort_keys=True, separators=(",",":"),
+                             allow_nan=False).encode())
+
+
 def write(path, content):
     with tempfile.NamedTemporaryFile("w", dir=path.parent, encoding="utf8", delete=False) as f:
         f.write(content)
@@ -75,6 +81,7 @@ def run(args):
                 if (side=="旧版" and "baseline_sha256" in rules
                         and log["source_sha256"]!=rules["baseline_sha256"]):
                     raise ValueError("旧版与规则绑定的工程摘要不符，请选择原基准或重新核准规则")
+                log["evidence_sha256"] = evidence_digest(ev)
                 item["evidence"] = ev
                 print("        "+log["version"]+"  "+ev["board"]+"  "+ev["sheet"]+
                       "  SHA256 "+log["net_sha256"][:12], flush=True)

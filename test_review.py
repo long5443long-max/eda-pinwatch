@@ -54,3 +54,21 @@ class UserFlow(unittest.TestCase):
             self.assertIn("优先核对 U1.5",z.read("review.html").decode())
             self.assertNotIn("新版导出失败",z.read("restored/report.html").decode())
             self.assertNotIn("<tbody>",z.read("failure/report.html").decode())
+
+    def test_three_candidates_from_real_reports(self):
+        self.cmd("review.py")
+        folder = self.base/"reports/review"
+        self.assertTrue((folder/"lab.html").exists())
+        html = (folder/"lab.html").read_text(encoding="utf8")
+        self.assertNotIn("<script",html)
+        self.assertIn("U1.5",html)
+        self.assertIn("J2.2",html)
+        with ZipFile(folder/"verification.zip") as z:
+            import json
+            self.assertEqual(html,z.read("lab.html").decode())
+            cases=json.loads(z.read("rechecks.json"))
+            self.assertEqual({k:v["code"] for k,v in cases.items()},
+                             {"port-swap":1,"restored":0,"merge":1})
+            self.assertEqual(cases["port-swap"]["introduced"],["J1.2","J1.3","J2.2","J2.3"])
+            self.assertEqual(cases["port-swap"]["shared"],["J1.2","J1.3"])
+            self.assertEqual(cases["merge"]["shared"],[])
