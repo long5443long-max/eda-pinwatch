@@ -1,0 +1,5876 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>改板哨兵 · 复现实验</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f3;color:#112f38;font:16px/1.55 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+main{max-width:1180px;margin:auto;padding:20px 28px 44px} header,.spread{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin:0 0 18px;color:#426169;font-size:14px}header b{font-size:20px;color:#0f3840}
+code,.mono{font-family:Menlo,Consolas,monospace}header code{font-size:14px;letter-spacing:2px}
+.hero{background:#10373e;border-radius:18px;color:white;display:flex;padding:26px 34px;gap:16px;align-items:center}
+.lead{flex:1;min-width:0}.hero p{color:#d8e8e8;margin:0}.hero small{letter-spacing:1px;font-weight:bold}
+h1{font-size:34px;line-height:1.2;margin:14px 0} h2{font-size:19px;margin:18px 0 12px}
+svg{width:42%;max-width:460px}svg text{font:14px Menlo,monospace;fill:#f0fcfb}
+section,details{background:white;border:1px solid #d8e2df;border-radius:14px;overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;min-width:840px}
+td,th{padding:12px 16px;border-bottom:1px solid #e2e9e6}th{font-size:14px;color:#46616a;background:#e9f0ee}
+tr:last-child td{border:0}td{font-size:15px}td b{display:block;font-size:16px}
+td small{display:block;font-size:14px;color:#4c6870}tr.r1{background:#fff4ed}tr.r2{background:#fff9eb}
+.pill{font-weight:bold;white-space:nowrap}summary{cursor:pointer;font-weight:bold}
+details{margin:14px 0;padding:13px 18px}pre{white-space:pre-wrap;font-size:13px}*{overflow-wrap:anywhere}
+footer,.spread{font-size:14px;color:#4d696b}footer{margin-top:12px}
+@media(max-width:760px){main{padding:14px}.hero{flex-direction:column;align-items:stretch;padding:22px}svg{width:100%}h1{font-size:27px}}
+section.focus{padding:18px 20px;margin:18px 0;border-left:5px solid #bd492b}
+.focus h2{margin:0 0 4px}.focus p{margin:4px 0 8px}.focus small{color:#536d72}
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.twins svg{width:100%;max-width:none;border:1px solid #e1e8e5;border-radius:10px;background:#f7faf8}
+.twins svg text{font-size:13px;fill:#405d63}
+.diff{font:13px Menlo,monospace;color:#994024;margin-top:6px}
+@media(max-width:650px){.twins{grid-template-columns:1fr}td,th{padding:9px}}
+@media print{body{background:white}*{print-color-adjust:exact}main{padding:0}table{min-width:0}td,th{padding:6px}}
+
+    .cover{background:#10373e;color:white;padding:30px;border-radius:16px}
+    .cover h1{margin:10px 0}.cover small{color:#80e0cb;letter-spacing:1px}
+    .cover p{color:#e2f5f1;margin:4px 0}summary span{float:right;color:#367162;font-weight:500}
+    .sample{background:#fff;padding:16px;border:1px solid #dce7e5}
+    .sample[open]>summary{margin-bottom:20px}
+    .cmd{color:#13545a;background:#edf5f3;padding:12px;border-radius:8px;font-size:15px}
+    @media(max-width:680px){summary span{float:none;display:block}.sample{padding:10px}main{padding:9px}}
+    </style><main><div class="cover"><small>PINWATCH　/　CLI 实时导出</small><h1>13 组与预期一致</h1><p>先看共享支路，再看单口换针与网络合并。展开任意案例，可查命令、逐针结果及原始证据。</p></div><h2>同一批样板，两种检查方法</h2><section><table style="min-width:490px"><tr><th>检查方法</th><th>命中</th><th>误报</th><th>漏报</th><th>正确排除</th></tr><tr><td>只看网名</td><td>3</td><td>1</td><td>11</td><td>45</td></tr><tr><td>改板哨兵</td><td>14</td><td>0</td><td>0</td><td>46</td></tr></table></section><p>按针次计数。缺映射和导出失败预期返回 2，两组均不参加计数。结果仅覆盖随附样板。</p><details class="sample" open><summary>共享供电支路脱落　·　branch<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case branch --live --out reports/branch</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　branch　·　2026-12-31 11:52:11</span></header>
+<div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
+<h1>发现接线风险</h1><p>已查 8 针　风险 2　待核实 0　/　J1.1, J2.1</p></div><svg viewBox="0 0 390 240" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38h65 M215 38h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="42">×</text><circle cx="94" cy="38" r="5" fill="#ffa178"/><circle cx="280" cy="38" r="5" fill="#ffa178"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text><path d="M94 142h65 M215 142h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="146">×</text><circle cx="94" cy="142" r="5" fill="#ffa178"/><circle cx="280" cy="142" r="5" fill="#ffa178"/><text x="0" y="147">J2.1</text><text x="302" y="147">J2.1</text><path d="M94 168 C173 168,205 168,280 168" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="168" r="5" fill="#72dfc3"/><circle cx="280" cy="168" r="5" fill="#72dfc3"/><text x="0" y="173">J2.2</text><text x="302" y="173">J2.2</text><path d="M94 194 C173 194,205 194,280 194" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="194" r="5" fill="#72dfc3"/><circle cx="280" cy="194" r="5" fill="#72dfc3"/><text x="0" y="199">J2.3</text><text x="302" y="199">J2.3</text><path d="M94 220 C173 220,205 220,280 220" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="220" r="5" fill="#72dfc3"/><circle cx="280" cy="220" r="5" fill="#72dfc3"/><text x="0" y="225">J2.4</text><text x="302" y="225">J2.4</text></svg></div><section class="focus"><h2>优先核对 U1.5 · 3V3</h2><p>新版针位没有导线或重叠引脚。影响 J1.1、J2.1。</p><small>Schematic1/P1　·　新版坐标 (720, -400)　·　按导出的几何数据绘制，仅显示针位和导线</small><div class="twins"><svg viewBox="0 0 480 160" role="img" aria-label="旧版 U1.5"><text x="14" y="21">旧版 · U1.5 (720, -400)</text><svg x="0" y="30" width="480" height="130" viewBox="0 30 480 130" overflow="hidden"><polyline points="240,45 -80,45" fill="none" stroke="#28846c" stroke-width="3"/><polyline points="240,85 -80,85" fill="none" stroke="#28846c" stroke-width="3"/><circle cx="240" cy="45" r="5" fill="#175867"/><text x="256" y="49">U1.16</text><circle cx="240" cy="85" r="5" fill="#175867"/><text x="256" y="89">U1.5</text><circle cx="240" cy="85" r="11" fill="none" stroke="#175867" stroke-width="2"/></svg></svg><svg viewBox="0 0 480 160" role="img" aria-label="新版 U1.5"><text x="14" y="21">新版 · U1.5 (720, -400)</text><svg x="0" y="30" width="480" height="130" viewBox="0 30 480 130" overflow="hidden"><polyline points="240,45 -80,45" fill="none" stroke="#28846c" stroke-width="3"/><circle cx="240" cy="45" r="5" fill="#175867"/><text x="256" y="49">U1.16</text><circle cx="240" cy="85" r="5" fill="#bd492b"/><text x="256" y="89">U1.5</text><circle cx="240" cy="85" r="11" fill="none" stroke="#bd492b" stroke-width="2"/></svg></svg></div></section><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r1"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">J2.1 · U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">J2.1 · U1.16</small></td>
+<td class="pill" style="color:#bb4529">支路减少</td><td>核对移出的端点 U1.5<div class="diff">移出 U1.5</div></td></tr><tr class="r0"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">J2.2 · U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">J2.2 · U1.8</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">J2.3 · U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">J2.3 · U1.9</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">J2.4 · U1.15</small></td><td><b class="mono">GND</b><small class="mono">J2.4 · U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r1"><td class="mono"><b>J2.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">J1.1 · U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">J1.1 · U1.16</small></td>
+<td class="pill" style="color:#bb4529">支路减少</td><td>核对移出的端点 U1.5<div class="diff">移出 U1.5</div></td></tr><tr class="r0"><td class="mono"><b>J2.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">J1.2 · U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">J1.2 · U1.8</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J2.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">J1.3 · U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">J1.3 · U1.9</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J2.4</b></td>
+<td><b class="mono">GND</b><small class="mono">J1.4 · U1.15</small></td><td><b class="mono">GND</b><small class="mono">J1.4 · U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   65a982b892728973743e5aa91af736f8f45294b969681e7bc249973a27d8e75a
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   133e236657613eac9d6d1a8e4647ffe9eed55995473fb8ae782d328424ff6bac
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+[
+DESIGNATOR
+J2
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J2
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge3
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+J2-1 PZ254V-11-04P-1 Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+J2-2 PZ254V-11-04P-2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+J2-3 PZ254V-11-04P-3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+J2-4 PZ254V-11-04P-4 Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   464852c205b5b020b9fb53754f1168d75549fe77d76e9933e7c3bc0da192c570
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   5277bd2aa1fc44b74c4c0e0af36463e68236dc93624d10975da0660293222d29
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+[
+DESIGNATOR
+J2
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J2
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge3
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+J2-1 PZ254V-11-04P-1 Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+J2-2 PZ254V-11-04P-2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+J2-3 PZ254V-11-04P-3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+J2-4 PZ254V-11-04P-4 Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>仅第二接口换针　·　port-swap<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case port-swap --live --out reports/port-swap</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　port-swap　·　2026-12-31 11:52:40</span></header>
+<div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
+<h1>发现接线风险</h1><p>已查 8 针　风险 4　待核实 0　/　J1.2, J1.3, J2.2, J2.3</p></div><svg viewBox="0 0 390 240" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64h65 M215 64h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="68">×</text><circle cx="94" cy="64" r="5" fill="#ffa178"/><circle cx="280" cy="64" r="5" fill="#ffa178"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90h65 M215 90h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="94">×</text><circle cx="94" cy="90" r="5" fill="#ffa178"/><circle cx="280" cy="90" r="5" fill="#ffa178"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text><path d="M94 142 C173 142,205 142,280 142" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="142" r="5" fill="#72dfc3"/><circle cx="280" cy="142" r="5" fill="#72dfc3"/><text x="0" y="147">J2.1</text><text x="302" y="147">J2.1</text><path d="M94 168 C173 168,205 194,280 194" fill="none" stroke="#ffa178" stroke-width="3"/><circle cx="94" cy="168" r="5" fill="#ffa178"/><circle cx="280" cy="168" r="5" fill="#ffa178"/><text x="0" y="173">J2.2</text><text x="302" y="173">J2.2</text><path d="M94 194 C173 194,205 168,280 168" fill="none" stroke="#ffa178" stroke-width="3"/><circle cx="94" cy="194" r="5" fill="#ffa178"/><circle cx="280" cy="194" r="5" fill="#ffa178"/><text x="0" y="199">J2.3</text><text x="302" y="199">J2.3</text><path d="M94 220 C173 220,205 220,280 220" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="220" r="5" fill="#72dfc3"/><circle cx="280" cy="220" r="5" fill="#72dfc3"/><text x="0" y="225">J2.4</text><text x="302" y="225">J2.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">J2.1 · U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">J2.1 · U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r1"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">J2.2 · U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">J2.3 · U1.8</small></td>
+<td class="pill" style="color:#bb4529">去向变化</td><td>核实增减的端点和线束接法<div class="diff">移出 J2.2</div><div class="diff">移入 J2.3</div></td></tr><tr class="r1"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">J2.3 · U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">J2.2 · U1.9</small></td>
+<td class="pill" style="color:#bb4529">去向变化</td><td>核实增减的端点和线束接法<div class="diff">移出 J2.3</div><div class="diff">移入 J2.2</div></td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">J2.4 · U1.15</small></td><td><b class="mono">GND</b><small class="mono">J2.4 · U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J2.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">J1.1 · U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">J1.1 · U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r1"><td class="mono"><b>J2.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">J1.2 · U1.8</small></td><td><b class="mono">UART_RX</b><small class="mono">J1.3 · U1.9</small></td>
+<td class="pill" style="color:#bb4529">疑似互换</td><td>与 J2.3 互换，请核对线束并复验<div class="diff">移出 J1.2 · U1.8</div><div class="diff">移入 J1.3 · U1.9</div></td></tr><tr class="r1"><td class="mono"><b>J2.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">J1.3 · U1.9</small></td><td><b class="mono">UART_TX</b><small class="mono">J1.2 · U1.8</small></td>
+<td class="pill" style="color:#bb4529">疑似互换</td><td>与 J2.2 互换，请核对线束并复验<div class="diff">移出 J1.3 · U1.9</div><div class="diff">移入 J1.2 · U1.8</div></td></tr><tr class="r0"><td class="mono"><b>J2.4</b></td>
+<td><b class="mono">GND</b><small class="mono">J1.4 · U1.15</small></td><td><b class="mono">GND</b><small class="mono">J1.4 · U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   65a982b892728973743e5aa91af736f8f45294b969681e7bc249973a27d8e75a
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   133e236657613eac9d6d1a8e4647ffe9eed55995473fb8ae782d328424ff6bac
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+[
+DESIGNATOR
+J2
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J2
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge3
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+J2-1 PZ254V-11-04P-1 Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+J2-2 PZ254V-11-04P-2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+J2-3 PZ254V-11-04P-3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+J2-4 PZ254V-11-04P-4 Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   62bbb29f766e016309bea3477c2be05f5008e44d15b1e182014218a254f033a0
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   0eb0c0fe45615afcbcc93bab178970618c462ceee1b6f263e2f227675b52ba4f
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+[
+DESIGNATOR
+J2
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J2
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge3
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+J2-1 PZ254V-11-04P-1 Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+J2-3 PZ254V-11-04P-3 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+J2-2 PZ254V-11-04P-2 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+J2-4 PZ254V-11-04P-4 Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>收发网络合并　·　merge<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case merge --live --out reports/merge</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　merge　·　2026-12-31 11:52:54</span></header>
+<div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
+<h1>发现接线风险</h1><p>已查 8 针　风险 4　待核实 0　/　J1.2, J1.3, J2.2, J2.3</p></div><svg viewBox="0 0 390 240" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64h65 M215 64h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="68">×</text><circle cx="94" cy="64" r="5" fill="#ffa178"/><circle cx="280" cy="64" r="5" fill="#ffa178"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90h65 M215 90h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="94">×</text><circle cx="94" cy="90" r="5" fill="#ffa178"/><circle cx="280" cy="90" r="5" fill="#ffa178"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text><path d="M94 142 C173 142,205 142,280 142" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="142" r="5" fill="#72dfc3"/><circle cx="280" cy="142" r="5" fill="#72dfc3"/><text x="0" y="147">J2.1</text><text x="302" y="147">J2.1</text><path d="M94 168h65 M215 168h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="172">×</text><circle cx="94" cy="168" r="5" fill="#ffa178"/><circle cx="280" cy="168" r="5" fill="#ffa178"/><text x="0" y="173">J2.2</text><text x="302" y="173">J2.2</text><path d="M94 194h65 M215 194h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="198">×</text><circle cx="94" cy="194" r="5" fill="#ffa178"/><circle cx="280" cy="194" r="5" fill="#ffa178"/><text x="0" y="199">J2.3</text><text x="302" y="199">J2.3</text><path d="M94 220 C173 220,205 220,280 220" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="220" r="5" fill="#72dfc3"/><circle cx="280" cy="220" r="5" fill="#72dfc3"/><text x="0" y="225">J2.4</text><text x="302" y="225">J2.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 UART_RX</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">J2.1 · U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">J2.1 · U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r1"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">J2.2 · U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">J1.3 · J2.2 · J2.3 · U1.8 · U1.9</small></td>
+<td class="pill" style="color:#bb4529">网络合并</td><td>原来分离的 UART_RX、UART_TX 现同网，请核查并网位置和信号方向<div class="diff">移入 J1.3 · J2.3 · U1.9</div></td></tr><tr class="r1"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">J2.3 · U1.9</small></td><td><b class="mono">UART_TX</b><small class="mono">J1.2 · J2.2 · J2.3 · U1.8 · U1.9</small></td>
+<td class="pill" style="color:#bb4529">网络合并</td><td>原来分离的 UART_RX、UART_TX 现同网，请核查并网位置和信号方向<div class="diff">移入 J1.2 · J2.2 · U1.8</div></td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">J2.4 · U1.15</small></td><td><b class="mono">GND</b><small class="mono">J2.4 · U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J2.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">J1.1 · U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">J1.1 · U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r1"><td class="mono"><b>J2.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">J1.2 · U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">J1.2 · J1.3 · J2.3 · U1.8 · U1.9</small></td>
+<td class="pill" style="color:#bb4529">网络合并</td><td>原来分离的 UART_RX、UART_TX 现同网，请核查并网位置和信号方向<div class="diff">移入 J1.3 · J2.3 · U1.9</div></td></tr><tr class="r1"><td class="mono"><b>J2.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">J1.3 · U1.9</small></td><td><b class="mono">UART_TX</b><small class="mono">J1.2 · J1.3 · J2.2 · U1.8 · U1.9</small></td>
+<td class="pill" style="color:#bb4529">网络合并</td><td>原来分离的 UART_RX、UART_TX 现同网，请核查并网位置和信号方向<div class="diff">移入 J1.2 · J2.2 · U1.8</div></td></tr><tr class="r0"><td class="mono"><b>J2.4</b></td>
+<td><b class="mono">GND</b><small class="mono">J1.4 · U1.15</small></td><td><b class="mono">GND</b><small class="mono">J1.4 · U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   65a982b892728973743e5aa91af736f8f45294b969681e7bc249973a27d8e75a
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   133e236657613eac9d6d1a8e4647ffe9eed55995473fb8ae782d328424ff6bac
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+[
+DESIGNATOR
+J2
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J2
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge3
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+J2-1 PZ254V-11-04P-1 Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+J2-2 PZ254V-11-04P-2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+J2-3 PZ254V-11-04P-3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+J2-4 PZ254V-11-04P-4 Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   307fcaa97654a57ba540584a088bb67faf6b3e3a2115fd916cfcd9cc59a282c2
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   05042387c2f8ab7226e122c0e391e1fbb089852360d9a1563800cedf9d5d6b66
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+[
+DESIGNATOR
+J2
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J2
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge3
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+J2-1 PZ254V-11-04P-1 Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+J2-2 PZ254V-11-04P-2 Passive 
+J2-3 PZ254V-11-04P-3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+J2-4 PZ254V-11-04P-4 Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>恢复共享支路　·　restored<span>预期 0　实测 0</span></summary><pre class="cmd">python3 pinwatch.py --case restored --live --out reports/restored</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　restored　·　2026-12-31 11:52:25</span></header>
+<div class="hero"><div class="lead"><small style="color:#7ae2c5">EXIT 00　 /　Board1　·　接口复核</small>
+<h1>范围内未发现风险</h1><p>已查 8 针　风险 0　待核实 0</p></div><svg viewBox="0 0 390 240" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text><path d="M94 142 C173 142,205 142,280 142" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="142" r="5" fill="#72dfc3"/><circle cx="280" cy="142" r="5" fill="#72dfc3"/><text x="0" y="147">J2.1</text><text x="302" y="147">J2.1</text><path d="M94 168 C173 168,205 168,280 168" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="168" r="5" fill="#72dfc3"/><circle cx="280" cy="168" r="5" fill="#72dfc3"/><text x="0" y="173">J2.2</text><text x="302" y="173">J2.2</text><path d="M94 194 C173 194,205 194,280 194" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="194" r="5" fill="#72dfc3"/><circle cx="280" cy="194" r="5" fill="#72dfc3"/><text x="0" y="199">J2.3</text><text x="302" y="199">J2.3</text><path d="M94 220 C173 220,205 220,280 220" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="220" r="5" fill="#72dfc3"/><circle cx="280" cy="220" r="5" fill="#72dfc3"/><text x="0" y="225">J2.4</text><text x="302" y="225">J2.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">J2.1 · U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">J2.1 · U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">J2.2 · U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">J2.2 · U1.8</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">J2.3 · U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">J2.3 · U1.9</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">J2.4 · U1.15</small></td><td><b class="mono">GND</b><small class="mono">J2.4 · U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J2.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">J1.1 · U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">J1.1 · U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J2.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">J1.2 · U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">J1.2 · U1.8</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J2.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">J1.3 · U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">J1.3 · U1.9</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J2.4</b></td>
+<td><b class="mono">GND</b><small class="mono">J1.4 · U1.15</small></td><td><b class="mono">GND</b><small class="mono">J1.4 · U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   65a982b892728973743e5aa91af736f8f45294b969681e7bc249973a27d8e75a
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   133e236657613eac9d6d1a8e4647ffe9eed55995473fb8ae782d328424ff6bac
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+[
+DESIGNATOR
+J2
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J2
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge3
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+J2-1 PZ254V-11-04P-1 Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+J2-2 PZ254V-11-04P-2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+J2-3 PZ254V-11-04P-3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+J2-4 PZ254V-11-04P-4 Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   00a0aa09321470c9c0f72adfadd33a3dd48bf715dfdb01abd5a5f19ed29545a9
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   133e236657613eac9d6d1a8e4647ffe9eed55995473fb8ae782d328424ff6bac
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+[
+DESIGNATOR
+J2
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J2
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge3
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+J2-1 PZ254V-11-04P-1 Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+J2-2 PZ254V-11-04P-2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+J2-3 PZ254V-11-04P-3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+J2-4 PZ254V-11-04P-4 Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>原样重开　·　same<span>预期 0　实测 0</span></summary><pre class="cmd">python3 pinwatch.py --case same --live --out reports/same</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　same　·　2026-12-31 11:50:00</span></header>
+<div class="hero"><div class="lead"><small style="color:#7ae2c5">EXIT 00　 /　Board1　·　接口复核</small>
+<h1>范围内未发现风险</h1><p>已查 4 针　风险 0　待核实 0</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">U1.15</small></td><td><b class="mono">GND</b><small class="mono">U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>仅改名　·　rename<span>预期 0　实测 0</span></summary><pre class="cmd">python3 pinwatch.py --case rename --live --out reports/rename</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　rename　·　2026-12-31 11:50:12</span></header>
+<div class="hero"><div class="lead"><small style="color:#7ae2c5">EXIT 00　 /　Board1　·　接口复核</small>
+<h1>范围内未发现风险</h1><p>已查 4 针　风险 0　待核实 0</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 DEBUG_TX　消失 UART_TX</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td><td><b class="mono">DEBUG_TX</b><small class="mono">U1.8</small></td>
+<td class="pill" style="color:#197761">仅改名</td><td>信号角色相同，全部对端一致</td></tr><tr class="r0"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">U1.15</small></td><td><b class="mono">GND</b><small class="mono">U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   25b7186402e2678d5360a91f9e6708165d57b038b25b4910cb73fb97028075dd
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   0ed77f6adc5624cb7167409ddf057037c8e215842501c2e335c54c0ae36324e5
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+DEBUG_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>两针互换　·　swap<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case swap --live --out reports/swap</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　swap　·　2026-12-31 11:50:27</span></header>
+<div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
+<h1>发现接线风险</h1><p>已查 4 针　风险 2　待核实 0　/　J1.2, J1.3</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 90,280 90" fill="none" stroke="#ffa178" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#ffa178"/><circle cx="280" cy="64" r="5" fill="#ffa178"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 64,280 64" fill="none" stroke="#ffa178" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#ffa178"/><circle cx="280" cy="90" r="5" fill="#ffa178"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r1"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td><td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td>
+<td class="pill" style="color:#bb4529">疑似互换</td><td>与 J1.3 互换，请核对线束并复验<div class="diff">移出 U1.8</div><div class="diff">移入 U1.9</div></td></tr><tr class="r1"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td><td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td>
+<td class="pill" style="color:#bb4529">疑似互换</td><td>与 J1.2 互换，请核对线束并复验<div class="diff">移出 U1.9</div><div class="diff">移入 U1.8</div></td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">U1.15</small></td><td><b class="mono">GND</b><small class="mono">U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   d31dc7a788a03e6117fe6309cc1d652e552d1389a54b169abec69a47c3e18d79
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   e28eb6d4ee199cdafc11d30667dc7e8a65896b6869ad513692d6bdbad5118175
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_RX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+UART_TX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>断地　·　ground<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case ground --live --out reports/ground</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　ground　·　2026-12-31 11:50:42</span></header>
+<div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
+<h1>发现接线风险</h1><p>已查 4 针　风险 1　待核实 0　/　J1.4</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116h65 M215 116h65" stroke="#ffa178" stroke-dasharray="6 4" stroke-width="3"/><text x="182" y="120">×</text><circle cx="94" cy="116" r="5" fill="#ffa178"/><circle cx="280" cy="116" r="5" fill="#ffa178"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r1"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">U1.15</small></td><td><b class="mono">—</b><small class="mono">—</small></td>
+<td class="pill" style="color:#bb4529">引脚悬空</td><td>原有连接消失，针位无导线或重叠引脚，请补线后复验<div class="diff">移出 U1.15</div></td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   70ce115c99681e03377c6d99078b7ed2d4bd5e9ef63bea9bde6153bc0acdb2f5
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   be1e7f5c7bf8a67f618cebf2237c51558ac948efcd9afc9d2228cd8cfbbdb448
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>供电变化　·　power<span>预期 1　实测 1</span></summary><pre class="cmd">python3 pinwatch.py --case power --live --out reports/power</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　power　·　2026-12-31 11:50:59</span></header>
+<div class="hero"><div class="lead"><small style="color:#ffa178">EXIT 01　 /　Board1　·　接口复核</small>
+<h1>发现接线风险</h1><p>已查 4 针　风险 1　待核实 0　/　J1.1</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#ffa178" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#ffa178"/><circle cx="280" cy="38" r="5" fill="#ffa178"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 5V　消失 3V3</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r1"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td><td><b class="mono">5V</b><small class="mono">U1.16 · U1.5</small></td>
+<td class="pill" style="color:#bb4529">供电或地变化</td><td>请复核电源标识、地和实测电压</td></tr><tr class="r0"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">U1.15</small></td><td><b class="mono">GND</b><small class="mono">U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   5d3be15386538bbe2d379abe04f88aad0b2d719cb29b9e4d504f2ff539f3a43f
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   8bcf1d1770b6bb3dd054fd1f1fbd44a9171a6b4d36f6d443be579385358d95e1
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+5V 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>缺位号映射　·　ref<span>预期 2　实测 2</span></summary><pre class="cmd">python3 pinwatch.py --case ref --live --out reports/ref</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　ref　·　2026-12-31 11:51:15</span></header>
+<div class="hero"><div class="lead"><small style="color:#ffd181">EXIT 02　 /　Board1　·　接口复核</small>
+<h1>证据不足</h1><p>已查 4 针　风险 0　待核实 4</p></div></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r2"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td><td><b class="mono">—</b><small class="mono">—</small></td>
+<td class="pill" style="color:#955e00">待核实</td><td>位号缺失，请核对并提供 --map 旧位号=新位号</td></tr><tr class="r2"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td><td><b class="mono">—</b><small class="mono">—</small></td>
+<td class="pill" style="color:#955e00">待核实</td><td>位号缺失，请核对并提供 --map 旧位号=新位号</td></tr><tr class="r2"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td><td><b class="mono">—</b><small class="mono">—</small></td>
+<td class="pill" style="color:#955e00">待核实</td><td>位号缺失，请核对并提供 --map 旧位号=新位号</td></tr><tr class="r2"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">U1.15</small></td><td><b class="mono">—</b><small class="mono">—</small></td>
+<td class="pill" style="color:#955e00">待核实</td><td>位号缺失，请核对并提供 --map 旧位号=新位号</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   a3dd8c38d1ce5c27d261403346435258781b42769319f720fca866fae5e5c9cc
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   dbda86ef9bc745cee4b228263c6a4dfb419d2f7c8cd2f648f2cce47101951108
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J7
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J7
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J7-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J7-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J7-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J7-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>补齐映射　·　mapped<span>预期 0　实测 0</span></summary><pre class="cmd">python3 pinwatch.py --case ref --map J1=J7 --live --out reports/mapped</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　ref　·　2026-12-31 11:51:29</span></header>
+<div class="hero"><div class="lead"><small style="color:#7ae2c5">EXIT 00　 /　Board1　·　接口复核</small>
+<h1>范围内未发现风险</h1><p>已查 4 针　风险 0　待核实 0</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J7.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J7.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J7.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J7.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1 → J7.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.2 → J7.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.3 → J7.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.4 → J7.4</b></td>
+<td><b class="mono">GND</b><small class="mono">U1.15</small></td><td><b class="mono">GND</b><small class="mono">U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   a3dd8c38d1ce5c27d261403346435258781b42769319f720fca866fae5e5c9cc
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   dbda86ef9bc745cee4b228263c6a4dfb419d2f7c8cd2f648f2cce47101951108
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J7
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J7
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J7-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J7-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J7-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J7-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>导出失败　·　failure<span>预期 2　实测 2</span></summary><pre class="cmd">python3 pinwatch.py --case failure --live --out reports/mapped</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　failure　·　2026-12-31 11:51:43</span></header>
+<div class="hero"><div class="lead"><small style="color:#ffd181">EXIT 02　 /　Board1　·　接口复核</small>
+<h1>证据不足</h1><p>新版导出失败 · CLI invoke 失败：EXECUTION_ERROR 板名未匹配，请核实 Board 名称。请核实输入并重新导出。</p></div></div><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   MissingBoard
+step   图页就绪、同步与导出
+version   4.1.148.7025a4ca
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>本次没有网表</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details><details class="sample"><summary>换回复验　·　fixed<span>预期 0　实测 0</span></summary><pre class="cmd">python3 pinwatch.py --case fixed --live --out reports/fixed</pre>
+<header><b>改板哨兵　<code>PINWATCH</code></b><span>CLI 实时导出　/　fixed　·　2026-12-31 11:51:57</span></header>
+<div class="hero"><div class="lead"><small style="color:#7ae2c5">EXIT 00　 /　Board1　·　接口复核</small>
+<h1>范围内未发现风险</h1><p>已查 4 针　风险 0　待核实 0</p></div><svg viewBox="0 0 390 136" aria-label="两版相同对端的针位对应图，断线表示对端变化"><text x="0" y="15">旧版针位</text><text x="302" y="15">新版针位</text><path d="M94 38 C173 38,205 38,280 38" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="38" r="5" fill="#72dfc3"/><circle cx="280" cy="38" r="5" fill="#72dfc3"/><text x="0" y="43">J1.1</text><text x="302" y="43">J1.1</text><path d="M94 64 C173 64,205 64,280 64" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="64" r="5" fill="#72dfc3"/><circle cx="280" cy="64" r="5" fill="#72dfc3"/><text x="0" y="69">J1.2</text><text x="302" y="69">J1.2</text><path d="M94 90 C173 90,205 90,280 90" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="90" r="5" fill="#72dfc3"/><circle cx="280" cy="90" r="5" fill="#72dfc3"/><text x="0" y="95">J1.3</text><text x="302" y="95">J1.3</text><path d="M94 116 C173 116,205 116,280 116" fill="none" stroke="#72dfc3" stroke-width="3"/><circle cx="94" cy="116" r="5" fill="#72dfc3"/><circle cx="280" cy="116" r="5" fill="#72dfc3"/><text x="0" y="121">J1.4</text><text x="302" y="121">J1.4</text></svg></div><div class="spread"><h2>物理针号与完整对端</h2><span>全板网名　新增 0　消失 0</span></div>
+<section><table><thead><tr><th>旧版针号</th><th>旧网名 / 对端</th><th>新网名 / 对端</th><th>判断</th><th>复核建议</th></tr></thead><tbody><tr class="r0"><td class="mono"><b>J1.1</b></td>
+<td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td><td><b class="mono">3V3</b><small class="mono">U1.16 · U1.5</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.2</b></td>
+<td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td><td><b class="mono">UART_TX</b><small class="mono">U1.8</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.3</b></td>
+<td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td><td><b class="mono">UART_RX</b><small class="mono">U1.9</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr><tr class="r0"><td class="mono"><b>J1.4</b></td>
+<td><b class="mono">GND</b><small class="mono">U1.15</small></td><td><b class="mono">GND</b><small class="mono">U1.15</small></td>
+<td class="pill" style="color:#197761">一致</td><td>角色和对端保持一致</td></tr></tbody></table></section><details><summary>查看工程摘要、导出日志与原始网表</summary><h3>旧版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   ad15be0e62d31b5b3e885ee5508bcf522f708396af47c5860c684f16cd22cb50
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details><h3>新版</h3><pre>project   PinWatch-Reference-1231.eprj3
+source_sha256   73a9e2e4d669f96f725eefd2186971f9f4afc23080b20aefff2228aba88465b4
+board   Board1
+step   已导出
+version   4.1.148.7025a4ca
+sheet   Schematic1/P1
+net_sha256   42da22f8129c6fab5fb6e465fc9db480645a9ebf46bb9dc84cf2307948b0affa
+original_unchanged   True</pre><details><summary>Protel 2</summary><pre>PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+PZ254V-11-04P
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PZ254V-11-04P
+PCB Layer
+Default
+Symbol
+PZ254V-11-04P_C2691448
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6.1mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PZ254V-11-04P
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6.1mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PZ254V-11-04P/2801085.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PZ254V-11-04P
+Manufacturer
+XFCN(兴飞)
+Supplier Part
+C2691448
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+PARTTYPE
+STM32F030F4P6
+DESCRIPTION
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+STM32F030F4P6
+PCB Layer
+Default
+Symbol
+STM32F030F4P6
+Designator
+U1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;
+Name
+STM32F030F4P6
+Operating Temperature
+-40℃~+85℃
+Voltage - Supply
+2.4V~3.6V
+Oscillator Type
+内置
+ADC (Bit)
+12bit
+Number of I/O
+15
+EEPROM
+-
+RAM Size
+4KB
+Program Memory Type
+FLASH
+Program Storage Size
+16KB
+Core Size
+32 Bit
+CPU Maximum Speed
+48MHz
+CPU Core
+ARM Cortex-M0
+3D Model Title
+TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/STM32F030F4P6/33873.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+TSSOP-20
+Manufacturer Part
+STM32F030F4P6
+Manufacturer
+ST(意法半导体)
+Supplier Part
+C32908
+LCSC Part Name
+主流ARM Cortex-M0超值系列MCU，具有16 KB Flash和48 MHz CPU
+Unique ID
+gge2
+
+*
+]
+(
+3V3 
+J1-1 PZ254V-11-04P-1 Passive 
+U1-16 STM32F030F4P6-VDD Passive 
+U1-5 STM32F030F4P6-VDDA Passive 
+)
+(
+UART_TX 
+J1-2 PZ254V-11-04P-2 Passive 
+U1-8 STM32F030F4P6-PA2 Passive 
+)
+(
+UART_RX 
+J1-3 PZ254V-11-04P-3 Passive 
+U1-9 STM32F030F4P6-PA3 Passive 
+)
+(
+GND 
+J1-4 PZ254V-11-04P-4 Passive 
+U1-15 STM32F030F4P6-VSS Passive 
+)
+</pre></details></details><footer>连线表示两版中对端相同的针位，断开表示对端发生变化。仅核对已配置的原理图连接。插头方向、实物接线和实际电压需另行验证。</footer></details></main></html>
